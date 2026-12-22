@@ -123,6 +123,7 @@ Astrores format \citep{astrores}, itself modeled on the FITS Table format
 VOTable was designed to be close to the FITS Binary Table format.
 
 \subsection{Why VOTable?}
+\label{sec:intro-why}
 
 Astronomers have always been at the forefront of developments in
 information technology, and funding agencies across the world have
@@ -138,39 +139,6 @@ The XML fabric
 allows applications to easily validate an input document, as well as
 facilitating transformations through XSLT (eXtensible Style Language
 Transformation) engines.
-
-\subsubsection*{Grid Computing}
-
-VOTable has built-in features for big-data and Grid computing. It
-allows metadata and data to be stored separately, with the remote
-data linked. % according to the Xlink model.
-Processes can then use
-metadata to `get ready' for their input data, or to organize
-third-party or parallel transfers of the data. Remote data allow the
-metadata to be sent in email and referenced in documents without
-pulling the whole dataset with it: just as we are used to the idea of
-sending a pointer to a document (URL) in place of the document, so we
-can now send metadata-rich pointers to data tables in place of the
-tables themselves. The remote data is referenced with the URL syntax
-\textsf{protocol://location},
-meaning that arbitrarily complex protocols are allowed.
-
-When we are working with very large tables in a
-distributed-computing environment (``the Grid''), the data
-stream between processors, with flows being filtered, joined, and
-cached in different geographic locations. It would be very difficult
-if the number of rows of the table were required in the header --
-we would need to stream in the whole table into a cache, compute the
-number of rows, then stream it again for the computation. In the
-Grid-data environment, the component in short supply is not the
-computers, but rather these very large caches. Furthermore, these
-remote data streams may be created dynamically by another process or
-cached in temporary storage: for this reason VOTable can express that
-remote data may not be available after a certain time (\attr{expires}).
-Data on the net may require authentication for access, so VOTable
-allows expression of password or other identity information (the
-`{\attr{rights}}'
-attribute).
 
 \subsubsection*{Data Storage: Flexible and Efficient}
 
@@ -2439,6 +2407,8 @@ version 1.5 are:
       (\Aref{sec:stream}).
 \item Update examples and expectations about \elem{STREAM} \attr{href}
       URI schemes (\Aref{sec:stream}).
+\item Remove outdated subsection ``Grid Computing'' from the Introduction
+      (\Aref{sec:intro-why}).
 \item Remove Appendix A ``Possible VOTable Extensions''.
 \item Remove outdated comments from XSD file.
 \item Minor editorial corrections.
