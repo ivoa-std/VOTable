@@ -1889,7 +1889,7 @@ XML document:
 \hspace*{0.5em}\elemdef{\slash BINARY}{}\elemdef{\slash DATA}{}
 \end{plain}
 
-However, if the data stream is very large, it may be preferable to keep the data
+However, if the data stream is very large, it may be convenient to keep the data
 separate from the metadata. The \attr{href} attribute of
 the {\elem{STREAM}} element, if present, gives
 the location of the data as an absolute or relative URI, for example:
@@ -1906,12 +1906,24 @@ the location of the data as an absolute or relative URI, for example:
 \par\elemdef{STREAM}{ \attrval{href}{file:///usr/home/me/mydata.dat}\slash}
 \end{plain}
 
-Any dereferenceable URI may be used for the \attr{href} attribute,
-but access to remote streams may be limited
-by capabilities of the parser implementation.
-Parsers SHOULD be able to read from URIs
-using common schemes such as
-\literalvalue{http}, \literalvalue{https} and \literalvalue{file}.
+This feature,
+present since the first version of VOTable but never widely used,
+should be implemented with caution since it represents a potential
+security vulnerability.
+Parsers dereferencing a URL present in a
+VOTable from an untrusted source may be tricked into
+performing server-side request forgery or
+unauthorised local resource access.
+VOTable parser software should therefore consider
+whether to implement remote \elem{STREAM} access
+for any dereferenceable URI,
+or with restrictions such as a same-origin, relative-only or HTTPS-only
+requirement, or not at all.
+VOTable authors seeking readability of their data
+in a wide range of contexts are advised to avoid this feature
+and instead provide \elem{STREAM} data inline.
+Remote \elem{STREAM} data is considered deprecated at VOTable 1.6
+and may be removed from the standard in a future VOTable version.
 
 There are further attributes of the {\elem{STREAM}}
 element that may be useful. The {\attr{expires}}
@@ -2421,6 +2433,10 @@ version 1.5 are:
       {\tt application/x-votable+xml} media type (\Aref{sec:mime}).
 \item Advice about character encoding is modernised: use UTF-8
       without a {\tt charset} media type parameter (\Aref{sec:mime}).
+\item Add a warning about security considerations around remote
+      \elem{STREAM} data, deprecate this feature, and explicitly
+      permit its selective implementation by compliant parsers
+      (\Aref{sec:stream}).
 \item Update examples and expectations about \elem{STREAM} \attr{href}
       URI schemes (\Aref{sec:stream}).
 \item Remove Appendix A ``Possible VOTable Extensions''.
