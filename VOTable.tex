@@ -1891,8 +1891,8 @@ XML document:
 
 However, if the data stream is very large, it may be preferable to keep the data
 separate from the metadata. The \attr{href} attribute of
-the {\elem{STREAM}} element, if present, provides a URI
-giving the location of the data, for example:
+the {\elem{STREAM}} element, if present, gives
+the location of the data as an absolute or relative URI, for example:
 
 \begin{plain}
 \elemdef{STREAM}{ \attrval{href}{http://server.com/mydata.dat}\slash}
@@ -1900,7 +1900,7 @@ giving the location of the data, for example:
 \par\elemdef{STREAM}{ \attrval{href}{https://server.com/mydata.dat}
                       \attrval{expires}{2004-02-29T23:59:59}\slash}
 
-\par\elemdef{STREAM}{ \attrval{href}{https://server.com/mydata.dat}
+\par\elemdef{STREAM}{ \attrval{href}{data/mydata.dat}
                       \attrval{actuate}{onLoad}\slash}
 
 \par\elemdef{STREAM}{ \attrval{href}{file:///usr/home/me/mydata.dat}\slash}
