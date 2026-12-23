@@ -123,6 +123,7 @@ Astrores format \citep{astrores}, itself modeled on the FITS Table format
 VOTable was designed to be close to the FITS Binary Table format.
 
 \subsection{Why VOTable?}
+\label{sec:intro-why}
 
 Astronomers have always been at the forefront of developments in
 information technology, and funding agencies across the world have
@@ -138,39 +139,6 @@ The XML fabric
 allows applications to easily validate an input document, as well as
 facilitating transformations through XSLT (eXtensible Style Language
 Transformation) engines.
-
-\subsubsection*{Grid Computing}
-
-VOTable has built-in features for big-data and Grid computing. It
-allows metadata and data to be stored separately, with the remote
-data linked. % according to the Xlink model.
-Processes can then use
-metadata to `get ready' for their input data, or to organize
-third-party or parallel transfers of the data. Remote data allow the
-metadata to be sent in email and referenced in documents without
-pulling the whole dataset with it: just as we are used to the idea of
-sending a pointer to a document (URL) in place of the document, so we
-can now send metadata-rich pointers to data tables in place of the
-tables themselves. The remote data is referenced with the URL syntax
-\textsf{protocol://location},
-meaning that arbitrarily complex protocols are allowed.
-
-When we are working with very large tables in a
-distributed-computing environment (``the Grid''), the data
-stream between processors, with flows being filtered, joined, and
-cached in different geographic locations. It would be very difficult
-if the number of rows of the table were required in the header --
-we would need to stream in the whole table into a cache, compute the
-number of rows, then stream it again for the computation. In the
-Grid-data environment, the component in short supply is not the
-computers, but rather these very large caches. Furthermore, these
-remote data streams may be created dynamically by another process or
-cached in temporary storage: for this reason VOTable can express that
-remote data may not be available after a certain time (\attr{expires}).
-Data on the net may require authentication for access, so VOTable
-allows expression of password or other identity information (the
-`{\attr{rights}}'
-attribute).
 
 \subsubsection*{Data Storage: Flexible and Efficient}
 
@@ -193,6 +161,11 @@ VOTable structure can be sent to a server, which can then open a
 high-bandwidth connection to receive the actual data, using the
 previously-digested structure as a way to interpret the stream of
 bytes from the data socket.
+Another approach is to package a metadata-only VOTable
+at a discoverable location within a data file of a host table file format,
+to augment or replace the host format's metadata;
+this approach is used for instance by the VOParquet \citep{note:voparquet}
+and FITS-plus conventions.
 
 VOTable can be used for small numbers of small records (pure XML
 tables), or for large numbers of simple records (streaming data), or
@@ -1889,10 +1862,10 @@ XML document:
 \hspace*{0.5em}\elemdef{\slash BINARY}{}\elemdef{\slash DATA}{}
 \end{plain}
 
-However, if the data stream is very large, it may be preferable to keep the data
+However, if the data stream is very large, it may be convenient to keep the data
 separate from the metadata. The \attr{href} attribute of
-the {\elem{STREAM}} element, if present, provides a URI
-giving the location of the data, for example:
+the {\elem{STREAM}} element, if present, gives
+the location of the data as an absolute or relative URI, for example:
 
 \begin{plain}
 \elemdef{STREAM}{ \attrval{href}{http://server.com/mydata.dat}\slash}
@@ -1900,18 +1873,30 @@ giving the location of the data, for example:
 \par\elemdef{STREAM}{ \attrval{href}{https://server.com/mydata.dat}
                       \attrval{expires}{2004-02-29T23:59:59}\slash}
 
-\par\elemdef{STREAM}{ \attrval{href}{https://server.com/mydata.dat}
+\par\elemdef{STREAM}{ \attrval{href}{data/mydata.dat}
                       \attrval{actuate}{onLoad}\slash}
 
 \par\elemdef{STREAM}{ \attrval{href}{file:///usr/home/me/mydata.dat}\slash}
 \end{plain}
 
-Any dereferenceable URI may be used for the \attr{href} attribute,
-but access to remote streams may be limited
-by capabilities of the parser implementation.
-Parsers SHOULD be able to read from URIs
-using common schemes such as
-\literalvalue{http}, \literalvalue{https} and \literalvalue{file}.
+This feature,
+present since the first version of VOTable but never widely used,
+should be implemented with caution since it represents a potential
+security vulnerability.
+Parsers dereferencing a URL present in a
+VOTable from an untrusted source may be tricked into
+performing server-side request forgery or
+unauthorised local resource access.
+VOTable parser software should therefore consider
+whether to implement remote \elem{STREAM} access
+for any dereferenceable URI,
+or with restrictions such as a same-origin, relative-only or HTTPS-only
+requirement, or not at all.
+VOTable authors seeking readability of their data
+in a wide range of contexts are advised to avoid this feature
+and instead provide \elem{STREAM} data inline.
+Remote \elem{STREAM} data is considered deprecated at VOTable 1.6
+and may be removed from the standard in a future VOTable version.
 
 There are further attributes of the {\elem{STREAM}}
 element that may be useful. The {\attr{expires}}
@@ -2421,8 +2406,14 @@ version 1.5 are:
       {\tt application/x-votable+xml} media type (\Aref{sec:mime}).
 \item Advice about character encoding is modernised: use UTF-8
       without a {\tt charset} media type parameter (\Aref{sec:mime}).
+\item Add a warning about security considerations around remote
+      \elem{STREAM} data, deprecate this feature, and explicitly
+      permit its selective implementation by compliant parsers
+      (\Aref{sec:stream}).
 \item Update examples and expectations about \elem{STREAM} \attr{href}
       URI schemes (\Aref{sec:stream}).
+\item Remove outdated subsection ``Grid Computing'' from the Introduction
+      (\Aref{sec:intro-why}).
 \item Remove Appendix A ``Possible VOTable Extensions''.
 \item Remove outdated comments from XSD file.
 \item Minor editorial corrections.
