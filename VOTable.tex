@@ -161,6 +161,11 @@ VOTable structure can be sent to a server, which can then open a
 high-bandwidth connection to receive the actual data, using the
 previously-digested structure as a way to interpret the stream of
 bytes from the data socket.
+Another approach is to package a metadata-only VOTable
+at a discoverable location within a data file of a host table file format,
+to augment or replace the host format's metadata;
+this approach is used for instance by the VOParquet and FITS-plus
+conventions.
 
 VOTable can be used for small numbers of small records (pure XML
 tables), or for large numbers of simple records (streaming data), or
